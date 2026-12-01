@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Penjualan extends Model
 {
-    protected $fillable = ['no_nota', 'total', 'bayar', 'kembali'];
+    protected $guarded = [];
 
     public function items()
     {

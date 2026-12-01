@@ -1,0 +1,5 @@
+UPDATE: Halaman Pengaturan (khusus admin)
+
+1. Ekstrak isi zip ke folder project 'kasirku', pilih Replace/Timpa.
+2. TIDAK perlu migrate. Cukup refresh browser (atau php artisan serve ulang).
+3. Login sebagai admin, menu 'Pengaturan' muncul di navbar.

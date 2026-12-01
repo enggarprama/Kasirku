@@ -7,82 +7,49 @@ use Illuminate\Http\Request;
 
 class ProdukController extends Controller
 {
-    /**
-     * Tampilkan daftar produk.
-     */
+    private function rules(): array
+    {
+        return [
+            'nama'  => 'required|max:100',
+            'harga' => 'required|integer|min:0',
+            'stok'  => 'required|integer|min:0',
+        ];
+    }
+
     public function index()
     {
-        $produks = Produk::latest()->get();
-
-        return view('produk.index', compact('produks'));
+        return view('produk.index', ['produks' => Produk::orderBy('nama')->paginate(10)]);
     }
 
-    /**
-     * Tampilkan form tambah produk.
-     */
     public function create()
     {
-        return view('produk.create');
+        return view('produk.form', ['produk' => new Produk(['stok' => 0])]);
     }
 
-    /**
-     * Simpan produk baru ke database.
-     */
-    public function store(Request $request)
+    public function store(Request $r)
     {
-        $data = $request->validate([
-            'nama'  => 'required|string|max:255',
-            'harga' => 'required|integer|min:0',
-            'stok'  => 'required|integer|min:0',
-        ]);
-
-        Produk::create($data);
-
-        return redirect()->route('produk.index')
-            ->with('success', 'Produk berhasil ditambahkan');
+        Produk::create($r->validate($this->rules()));
+        return redirect()->route('produk.index')->with('ok', 'Produk ditambahkan.');
     }
 
-    /**
-     * Fungsi show tidak dipakai, langsung arahkan ke daftar produk.
-     */
-    public function show(Produk $produk)
-    {
-        return redirect()->route('produk.index');
-    }
-
-    /**
-     * Tampilkan form edit produk.
-     */
     public function edit(Produk $produk)
     {
-        return view('produk.edit', compact('produk'));
+        return view('produk.form', compact('produk'));
     }
 
-    /**
-     * Update data produk di database.
-     */
-    public function update(Request $request, Produk $produk)
+    public function update(Request $r, Produk $produk)
     {
-        $data = $request->validate([
-            'nama'  => 'required|string|max:255',
-            'harga' => 'required|integer|min:0',
-            'stok'  => 'required|integer|min:0',
-        ]);
-
-        $produk->update($data);
-
-        return redirect()->route('produk.index')
-            ->with('success', 'Produk berhasil diupdate');
+        $produk->update($r->validate($this->rules()));
+        return redirect()->route('produk.index')->with('ok', 'Produk diperbarui.');
     }
 
-    /**
-     * Hapus produk dari database.
-     */
     public function destroy(Produk $produk)
     {
-        $produk->delete();
-
-        return redirect()->route('produk.index')
-            ->with('success', 'Produk berhasil dihapus');
+        try {
+            $produk->delete();
+        } catch (\Throwable $e) {
+            return back()->withErrors('Produk sudah pernah terjual, tidak bisa dihapus.');
+        }
+        return redirect()->route('produk.index')->with('ok', 'Produk dihapus.');
     }
 }
